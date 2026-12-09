@@ -12,9 +12,12 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 function main(): void {
   const chars = [...LINE].length;
   const words = LINE.trim().split(/\s+/).length;
-  if (chars < 1 || chars > 250 || words > 25 || LINE.trim().length === 0) {
+  // One sentence on one line: reject stray newlines, double spaces, or
+  // leading/trailing whitespace that could trip a strict text gate.
+  const wellFormed = LINE === LINE.trim() && !/[\r\n]/.test(LINE) && !/ {2}/.test(LINE);
+  if (chars < 1 || chars > 250 || words > 25 || !wellFormed) {
     throw new Error(
-      `Entry is ${chars} characters and ${words} words; the gate needs 1-250 characters and at most 25 words.`,
+      `Entry is ${chars} characters and ${words} words; the gate needs 1-250 characters, at most 25 words, on a single well-formed line.`,
     );
   }
   mkdirSync(outputDir, { recursive: true });
